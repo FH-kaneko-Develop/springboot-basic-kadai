@@ -8,6 +8,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class ContactFormController {
@@ -21,9 +22,15 @@ public class ContactFormController {
     }
 
     @PostMapping("/confirm")
-    public String showConfirm(@Valid @ModelAttribute ContactForm contactForm, BindingResult bindingResult) {
+    public String showConfirm(
+            @Valid @ModelAttribute ContactForm contactForm,
+            BindingResult bindingResult,
+            RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
-            return "contactFormView";
+            redirectAttributes.addFlashAttribute("contactForm", contactForm);
+            redirectAttributes.addFlashAttribute(
+                    BindingResult.MODEL_KEY_PREFIX + "contactForm", bindingResult);
+            return "redirect:/form";
         }
         return "confirmView";
     }
